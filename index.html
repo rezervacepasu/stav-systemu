@@ -31,7 +31,7 @@
       font-size: 0.85rem;
       font-weight: 600;
       padding: 6px 12px;
-      border-radius: 6px;
+      border-radius: 999px;
       margin-bottom: 16px;
     }
     .status-pill.ok {
@@ -42,9 +42,9 @@
       background: #e0e7ff;
       color: #1e40af;
     }
-    .status-pill.down {
-      background: #fee2e2;
-      color: #991b1b;
+    .status-pill.mix {
+      background: #ffedd5;
+      color: #9a3412;
     }
 
     .pulse-dot {
@@ -55,7 +55,7 @@
     }
     .status-pill.ok .pulse-dot { background-color: #16a34a; }
     .status-pill.dev .pulse-dot { background-color: #2563eb; }
-    .status-pill.down .pulse-dot { background-color: #dc2626; }
+    .status-pill.mix .pulse-dot { background-color: #ea580c; }
 
     h1 {
       font-size: 1.85rem;
@@ -73,7 +73,7 @@
 
     details {
       border: 1px solid #e5e7eb;
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 16px 20px;
       background: #fafafa;
     }
@@ -108,7 +108,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
     .comp-row {
       display: flex;
@@ -131,52 +131,47 @@
     }
     .dot-work { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; }
     .dot-ok { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
-    .dot-down { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; }
+    .dot-dev { width: 8px; height: 8px; border-radius: 50%; background: #2563eb; }
 
-    .story-section h3 {
-      font-size: 0.95rem;
-      margin: 0 0 8px 0;
+    .note-box {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+    .note-box h3 {
+      font-size: 0.92rem;
+      margin: 0 0 6px 0;
       color: #111827;
     }
-    .story-section p {
+    .note-box p {
       font-size: 0.9rem;
       color: #374151;
-      margin: 0 0 20px 0;
+      margin: 0;
     }
 
-    .timeline {
-      border-left: 2px solid #d1d5db;
-      margin-left: 6px;
-      padding-left: 18px;
+    .bottom-bar {
       display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-    .timeline-item { position: relative; }
-    .timeline-item::before {
-      content: "";
-      position: absolute;
-      left: -23px;
-      top: 6px;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #111827;
-    }
-    .timeline-time {
-      font-size: 0.8rem;
-      font-weight: 600;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.85rem;
       color: #6b7280;
     }
-    .timeline-text {
-      font-size: 0.9rem;
-      color: #1f2937;
-      margin-top: 2px;
+    .bottom-bar a {
+      color: #2563eb;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .bottom-bar a:hover {
+      text-decoration: underline;
     }
 
     .sync-note {
-      margin-top: 18px;
-      font-size: 0.8rem;
+      margin-top: 14px;
+      font-size: 0.78rem;
       color: #6b7280;
       word-break: break-word;
     }
@@ -191,43 +186,51 @@
   <div class="container">
     <div class="status-pill ok" id="statusPill">
       <span class="pulse-dot"></span>
-      <span id="statusPillText">Vše v provozu</span>
+      <span id="statusPillText">Vše běží hladce</span>
     </div>
 
-    <h1 id="mainTitle">Systém je v normálním provozu</h1>
-    <p class="subtitle" id="mainSubtitle">Rezervace nejsou vypnuté a vývojový režim je vypnutý.</p>
+    <h1 id="mainTitle">Všechno je v provozu</h1>
+    <p class="subtitle" id="mainSubtitle">Rezervace jedou normálně a vývojový režim je vypnutý. Můžeš v klidu vybírat termín.</p>
 
     <details open>
       <summary>
-        <span>Detailní správa serverů a průběh opravy</span>
+        <span>Detaily a aktuální nálada webu</span>
         <span class="arrow">▼</span>
       </summary>
 
       <div class="details-body">
         <div class="components">
           <div class="comp-row">
-            <span><strong>Databáze</strong> (ukládání dat a termínů)</span>
-            <span class="comp-status" id="dbCompStatus" style="color: #15803d;">
-              <span class="dot-ok"></span>V provozu
+            <span><strong>Rezervace</strong> (nové termíny a správa)</span>
+            <span class="comp-status" id="resCompStatus" style="color: #15803d;">
+              <span class="dot-ok"></span>Zapnuto
             </span>
           </div>
           <div class="comp-row">
-            <span><strong>Komunikace se serverem</strong> (API)</span>
-            <span class="comp-status" id="apiCompStatus" style="color: #15803d;">
+            <span><strong>Vývojový režim</strong> (přístup jen pro správce)</span>
+            <span class="comp-status" id="devCompStatus" style="color: #15803d;">
+              <span class="dot-ok"></span>Vypnuto
+            </span>
+          </div>
+          <div class="comp-row">
+            <span><strong>Databáze a API</strong> (ukládání dat)</span>
+            <span class="comp-status" style="color: #15803d;">
               <span class="dot-ok"></span>V provozu
             </span>
           </div>
         </div>
 
-        <div class="story-section">
-          <h3 id="dynamicStoryTitle">Normální provoz</h3>
-          <p id="dynamicStoryText">Rezervace jsou zapnuté a vývojový režim je vypnutý. Vše funguje bez omezení.</p>
-
-          <h3>Průběh změn a opravy</h3>
-          <div class="timeline" id="timelineList"></div>
+        <div class="note-box">
+          <h3 id="noteTitle">Co to znamená právě teď</h3>
+          <p id="noteText">Systém funguje běžně. Kdyby se cokoli změnilo, stránka se sama aktualizuje.</p>
         </div>
 
-        <p class="sync-note" id="syncNote">Ověřuji připojení k databázi…</p>
+        <div class="bottom-bar">
+          <span id="extraHint">Nezapomeň na sluchátka a platnou rezervaci.</span>
+          <a href="index-pravidla-verze.html" id="bookingLink">Přejít na rezervace →</a>
+        </div>
+
+        <p class="sync-note" id="syncNote">Připojuji se k databázi…</p>
       </div>
     </details>
   </div>
@@ -237,176 +240,54 @@
     (() => {
       const SUPABASE_URL = 'https://bulbgkggykmcwomwwfds.supabase.co';
       const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_1kr-yWkrOrYWtU4aZXD0qQ_UilsGRdS';
-      const STORAGE_KEY = 'status_timeline_logs_v1';
 
       const $ = (id) => document.getElementById(id);
 
-      let lastSignature = null;
-      let timelineLogs = loadTimelineLogs();
+      function applyState(settings) {
+        const paused = !!settings?.maintenance_mode;
+        const dev = !!settings?.development_mode;
+        const pill = $('statusPill');
+        pill.classList.remove('ok', 'dev', 'mix');
 
-      function loadTimelineLogs() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          const parsed = raw ? JSON.parse(raw) : null;
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-        } catch (_) {}
-        return [{
-          time: formatMinutesNow(),
-          title: 'Spuštěn přehled stavu',
-          text: 'Sledování změn rezervací a vývojového režimu je aktivní.'
-        }];
-      }
+        $('resCompStatus').style.color = paused ? '#b45309' : '#15803d';
+        $('resCompStatus').innerHTML = paused
+          ? '<span class="dot-work"></span>Pauza'
+          : '<span class="dot-ok"></span>Zapnuto';
 
-      function saveTimelineLogs() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(timelineLogs.slice(0, 25)));
-        } catch (_) {}
-      }
-
-      function formatMinutesNow() {
-        return new Date().toLocaleTimeString('cs-CZ', {
-          hour: '2-digit',
-          minute: '2-digit'
-        });
-      }
-
-      function renderTimeline() {
-        const list = $('timelineList');
-        list.innerHTML = '';
-        timelineLogs.forEach((entry) => {
-          const item = document.createElement('div');
-          item.className = 'timeline-item';
-
-          const timeEl = document.createElement('div');
-          timeEl.className = 'timeline-time';
-          timeEl.textContent = `${entry.time} – ${entry.title}`;
-
-          const textEl = document.createElement('div');
-          textEl.className = 'timeline-text';
-          textEl.textContent = entry.text;
-
-          item.append(timeEl, textEl);
-          list.append(item);
-        });
-      }
-
-      function getModeConfig(maintenanceMode, devMode) {
-        const paused = !!maintenanceMode;
-        const dev = !!devMode;
+        $('devCompStatus').style.color = dev ? '#1e40af' : '#15803d';
+        $('devCompStatus').innerHTML = dev
+          ? '<span class="dot-dev"></span>Aktivní'
+          : '<span class="dot-ok"></span>Vypnuto';
 
         if (paused && dev) {
-          return {
-            signature: 'both_down',
-            pillClass: 'down',
-            pillText: 'Nastala neočekávaná chyba',
-            title: 'Server je momentálně mimo provoz',
-            subtitle: 'Jsou aktivní obě funkce najednou – server je dole a pracuje se na jeho opravě.',
-            dbHtml: '<span class="dot-down"></span>Mimo provoz',
-            dbColor: '#b91c1c',
-            apiHtml: '<span class="dot-down"></span>Mimo provoz',
-            apiColor: '#b91c1c',
-            storyTitle: 'Server je dole – pracuje se na opravě',
-            storyText: 'Rezervace jsou vypnuté a zároveň běží vývojový režim. Server je dole a probíhá jeho oprava.',
-            logTitle: 'Server je dole',
-            logText: 'Jsou zapnuté vypnuté rezervace i vývojový režim. Server je dole a pracuje se na opravě.'
-          };
-        }
-
-        if (paused) {
-          return {
-            signature: 'maintenance_only',
-            pillClass: '',
-            pillText: 'Rezervace vypnuty',
-            title: 'Vytváření rezervací je dočasně vypnuto',
-            subtitle: 'Rezervace jsou momentálně vypnuté, vývojový režim je vypnutý.',
-            dbHtml: '<span class="dot-work"></span>Rezervace pozastaveny',
-            dbColor: '#b45309',
-            apiHtml: '<span class="dot-ok"></span>V provozu',
-            apiColor: '#15803d',
-            storyTitle: 'Rezervace jsou vypnuty',
-            storyText: 'Aktuálně jsou vypnuté rezervace a vývojový režim není zapnutý.',
-            logTitle: 'Vypnuty rezervace',
-            logText: 'Rezervace byly vypnuty (vývojový režim je vypnutý).'
-          };
-        }
-
-        if (dev) {
-          return {
-            signature: 'dev_only',
-            pillClass: 'dev',
-            pillText: 'Vývojový režim zapnut',
-            title: 'Web běží ve vývojovém režimu',
-            subtitle: 'Vývojový režim je zapnutý, rezervace nejsou vypnuté.',
-            dbHtml: '<span class="dot-ok"></span>V provozu',
-            dbColor: '#15803d',
-            apiHtml: '<span class="dot-ok"></span>V provozu',
-            apiColor: '#15803d',
-            storyTitle: 'Vývojový režim je zapnutý',
-            storyText: 'Aktuálně běží vývojový režim a rezervace jsou pozastavené.',
-            logTitle: 'Zapnut vývojový režim',
-            logText: 'Byl zapnut vývojový režim (rezervace nejsou vypnuté ale pozastavené).'
-          };
-        }
-
-        return {
-          signature: 'normal_ok',
-          pillClass: 'ok',
-          pillText: 'Vše v provozu',
-          title: 'Systém je v normálním provozu',
-          subtitle: 'Rezervace nejsou vypnuté a vývojový režim je vypnutý.',
-          dbHtml: '<span class="dot-ok"></span>V provozu',
-          dbColor: '#15803d',
-          apiHtml: '<span class="dot-ok"></span>V provozu',
-          apiColor: '#15803d',
-          storyTitle: 'Normální provoz',
-          storyText: 'Rezervace jsou zapnuté a vývojový režim je vypnutý. Vše funguje bez omezení.',
-          logTitle: 'Obnoven normální provoz',
-          logText: 'Vypnuté rezervace i vývojový režim jsou vypnuté – systém je v normálním provozu.'
-        };
-      }
-
-      function applySettings(settings) {
-        const cfg = getModeConfig(settings?.maintenance_mode, settings?.development_mode);
-
-        const pill = $('statusPill');
-        pill.classList.remove('ok', 'dev', 'down');
-        if (cfg.pillClass) pill.classList.add(cfg.pillClass);
-        $('statusPillText').textContent = cfg.pillText;
-
-        $('mainTitle').textContent = cfg.title;
-        $('mainSubtitle').textContent = cfg.subtitle;
-
-        $('dbCompStatus').style.color = cfg.dbColor;
-        $('dbCompStatus').innerHTML = cfg.dbHtml;
-
-        $('apiCompStatus').style.color = cfg.apiColor;
-        $('apiCompStatus').innerHTML = cfg.apiHtml;
-
-        $('dynamicStoryTitle').textContent = cfg.storyTitle;
-        $('dynamicStoryText').textContent = cfg.storyText;
-
-        if (lastSignature === null) {
-          lastSignature = cfg.signature;
-        } else if (cfg.signature !== lastSignature) {
-          lastSignature = cfg.signature;
-          timelineLogs.unshift({
-            time: formatMinutesNow(),
-            title: cfg.logTitle,
-            text: cfg.logText
-          });
-          saveTimelineLogs();
-          renderTimeline();
+          pill.classList.add('mix');
+          $('statusPillText').textContent = 'Pauza + vývoj';
+          $('mainTitle').textContent = 'Ladíme věci a rezervace mají pauzu';
+          $('mainSubtitle').textContent = 'Zrovna děláme větší úpravy a nové rezervace jsou dočasně stopnuté. Uložené termíny nikam nezmizí.';
+          $('noteTitle').textContent = 'Děláme úpravy pod kapotou';
+          $('noteText').textContent = 'Rezervace jsou vypnuté a zároveň běží vývojový režim. Až bude hotovo, přepneme to zpět.';
+        } else if (paused) {
+          $('statusPillText').textContent = 'Rezervace na pauze';
+          $('mainTitle').textContent = 'Nové rezervace mají teď pauzu';
+          $('mainSubtitle').textContent = 'Na chvilku jsme pozastavili vytváření nových termínů. Tvoje stávající rezervace zůstávají v pořádku.';
+          $('noteTitle').textContent = 'Dočasná pauza rezervací';
+          $('noteText').textContent = 'Databáze běží dál, jen teď nepřibývají nové rezervace. Zkus to za chvíli znovu.';
+        } else if (dev) {
+          pill.classList.add('dev');
+          $('statusPillText').textContent = 'Vývojový režim';
+          $('mainTitle').textContent = 'Web se zrovna ladí ve vývojovém režimu';
+          $('mainSubtitle').textContent = 'Přihlašování je teď vyhrazené hlavně pro správce, zatímco dolaďujeme detaily.';
+          $('noteTitle').textContent = 'Probíhá ladění';
+          $('noteText').textContent = 'Vývojový režim je zapnutý. Pokud něco testuješ nebo potřebuješ přístup, ozvi se správci.';
+        } else {
+          pill.classList.add('ok');
+          $('statusPillText').textContent = 'Vše běží hladce';
+          $('mainTitle').textContent = 'Všechno je v provozu';
+          $('mainSubtitle').textContent = 'Rezervace jedou normálně a vývojový režim je vypnutý. Můžeš v klidu vybírat termín.';
+          $('noteTitle').textContent = 'Co to znamená právě teď';
+          $('noteText').textContent = 'Systém funguje běžně. Kdyby se cokoli změnilo, stránka se sama aktualizuje.';
         }
       }
-
-      function withTimeout(promise, ms = 5000) {
-        return Promise.race([
-          promise,
-          new Promise((_, reject) => setTimeout(() => reject(new Error('Časový limit připojení vypršel')), ms))
-        ]);
-      }
-
-      renderTimeline();
 
       if (!window.supabase) {
         $('syncNote').textContent = 'Nepodařilo se načíst knihovnu Supabase.';
@@ -415,48 +296,42 @@
 
       const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-      async function syncFromDatabase() {
-        try {
-          const { data, error } = await withTimeout(
-            db.from('site_settings').select('maintenance_mode, development_mode').eq('id', 1).maybeSingle(),
-            5000
-          );
+      async function syncState() {
+        const { data, error } = await db
+          .from('site_settings')
+          .select('maintenance_mode, development_mode')
+          .eq('id', 1)
+          .maybeSingle();
 
-          if (error) {
-            $('syncNote').textContent = `Chyba Supabase (${formatMinutesNow()}): ${error.message}`;
-            return;
-          }
-
-          if (!data) {
-            $('syncNote').textContent = `Řádek site_settings (id = 1) nebyl vrácen (${formatMinutesNow()}). Zkontroluj RLS čtení.`;
-            return;
-          }
-
-          applySettings(data);
-          $('syncNote').textContent = `Synchronizováno se Supabase (${formatMinutesNow()}).`;
-        } catch (err) {
-          $('syncNote').textContent = `Připojení se nepodařilo (${formatMinutesNow()}): ${err.message || err}`;
+        if (error || !data) {
+          $('syncNote').textContent = error
+            ? 'Nepodařilo se načíst stav: ' + error.message
+            : 'Řádek site_settings (id = 1) se nenačetl.';
+          return;
         }
+
+        applyState(data);
+        const now = new Date().toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
+        $('syncNote').textContent = `Aktualizováno v ${now}`;
       }
 
-      syncFromDatabase();
+      syncState();
 
-      try {
-        db.channel('status-page-live')
-          .on(
-            'postgres_changes',
-            { event: '*', schema: 'public', table: 'site_settings', filter: 'id=eq.1' },
-            (payload) => {
-              if (payload.new) {
-                applySettings(payload.new);
-                $('syncNote').textContent = `Živá změna ze Supabase (${formatMinutesNow()}).`;
-              }
+      db.channel('status-page-simple')
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'site_settings', filter: 'id=eq.1' },
+          (payload) => {
+            if (payload.new) {
+              applyState(payload.new);
+              const now = new Date().toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
+              $('syncNote').textContent = `Živá změna v ${now}`;
             }
-          )
-          .subscribe();
-      } catch (_) {}
+          }
+        )
+        .subscribe();
 
-      setInterval(syncFromDatabase, 8000);
+      setInterval(syncState, 10000);
     })();
   </script>
 </body>
