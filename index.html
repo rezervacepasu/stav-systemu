@@ -39,6 +39,10 @@
       background: #dcfce7;
       color: #166534;
     }
+    .status-pill.dev {
+      background: #e0e7ff;
+      color: #1e40af;
+    }
     .pulse-dot {
       width: 8px;
       height: 8px;
@@ -47,6 +51,9 @@
     }
     .status-pill.ok .pulse-dot {
       background-color: #16a34a;
+    }
+    .status-pill.dev .pulse-dot {
+      background-color: #2563eb;
     }
 
     h1 {
@@ -63,7 +70,7 @@
       margin: 0 0 28px 0;
     }
 
-    /* Dva sloupce: Důvod a Očekávaný návrat */
+    /* Dva sloupce */
     .meta-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -150,9 +157,9 @@
     }
     .dot-work { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; }
     .dot-ok { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; }
-    .dot-down { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; }
+    .dot-dev { width: 8px; height: 8px; border-radius: 50%; background: #2563eb; }
 
-    /* Sekce s povídáním (Vysvětlení problému a postup) */
+    /* Sekce s povídáním */
     .story-section h3 {
       font-size: 0.95rem;
       margin: 0 0 8px 0;
@@ -220,17 +227,17 @@
 
     <!-- Hlavní nadpis -->
     <h1 id="mainTitle">Kontrola stavu systému</h1>
-    <p class="subtitle" id="mainSubtitle">Ověřuji aktuální dostupnost rezervací v databázi…</p>
+    <p class="subtitle" id="mainSubtitle">Ověřuji aktuální stav rezervací a vývojového režimu v databázi…</p>
 
-    <!-- Důvod a čas -->
+    <!-- Dva sloupce -->
     <div class="meta-grid">
       <div class="meta-item">
         <span>Stav rezervací</span>
         <strong id="reservationMetaState">Načítám…</strong>
       </div>
       <div class="meta-item">
-        <span>Poslední synchronizace</span>
-        <strong id="lastSyncTime">–</strong>
+        <span>Vývojový režim</span>
+        <strong id="devMetaState">Načítám…</strong>
       </div>
     </div>
 
@@ -251,6 +258,12 @@
             </span>
           </div>
           <div class="comp-row">
+            <span><strong>Vývojový režim</strong> (přihlášení pouze pro admina)</span>
+            <span class="comp-status" id="devCompStatus" style="color: #6b7280;">
+              <span class="dot-dev"></span>Načítám…
+            </span>
+          </div>
+          <div class="comp-row">
             <span><strong>Databáze</strong> (ukládání dat a termínů)</span>
             <span class="comp-status" id="dbCompStatus" style="color: #15803d;">
               <span class="dot-ok"></span>V provozu
@@ -268,131 +281,9 @@
         <div class="story-section">
           <h3>Co se přesně stalo a proč údržba probíhá?</h3>
           <p>
-            Při kontrole vytížení systému jsme zaznamenali zpomalení při zapisování více rezervací ve stejný čas. Abychom předešli chybám nebo ztrátě termínů, řídíme dostupnost rezervací přímo z nastavení v databázi.
+            Při kontrole vytížení systému jsme zaznamenali zpomalení při zapisování více rezervací ve stejný čas. Abychom předešli chybám nebo ztrátě termínů, řídíme dostupnost rezervací i vývojový režim přímo z nastavení v databázi.
           </p>
 
           <h3>Aktuální postup opravy</h3>
           <div class="timeline">
-            <div class="timeline-item">
-              <div class="timeline-time">18:05 – Web se pomalu vrací do normálu</div>
-              <div class="timeline-text">Chyba se podařila částečně opravit, web vracíme do provozu s kontrolou dostupnosti rezervací.</div>
-            </div>
-            <div class="timeline-item">
-              <div class="timeline-time">17:15 – Hotovo</div>
-              <div class="timeline-text">Nastala neočekávaná chyba při komunikaci se serverem. Práce na obnově se prodloužily.</div>
-            </div>
-            <div class="timeline-item">
-              <div class="timeline-time">16:30 – Přerušeno</div>
-              <div class="timeline-text">Testujeme rychlost odezvy databáze a ověřujeme, že všechny uložené rezervace odpovídají původní záloze.</div>
-            </div>
-            <div class="timeline-item">
-              <div class="timeline-time">15:45 – Dokončeno</div>
-              <div class="timeline-text">Úprava struktury databáze a nasazení nových bezpečnostních pravidel pro rychlejší zpracování požadavků.</div>
-            </div>
-            <div class="timeline-item">
-              <div class="timeline-time">15:00 – Zahájení</div>
-              <div class="timeline-text">Pozastavení příjmu nových rezervací, odpojení API rozhraní a vytvoření kompletní zálohy všech dat.</div>
-            </div>
-          </div>
-        </div>
-
-        <p class="sync-note" id="syncNote">Připojuji se k databázi Supabase…</p>
-      </div>
-    </details>
-  </div>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    (() => {
-      const SUPABASE_URL = 'https://bulbgkggykmcwomwwfds.supabase.co';
-      const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_1kr-yWkrOrYWtU4aZXD0qQ_UilsGRdS';
-
-      const $ = (id) => document.getElementById(id);
-
-      if (!window.supabase) {
-        $('syncNote').textContent = 'Nepodařilo se načíst knihovnu Supabase.';
-        return;
-      }
-
-      const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-
-      function applyReservationState(maintenanceMode) {
-        const paused = !!maintenanceMode;
-        const pill = $('statusPill');
-
-        pill.classList.toggle('ok', !paused);
-        $('statusPillText').textContent = paused
-          ? 'Rezervace pozastaveny'
-          : 'Rezervace v provozu';
-
-        $('mainTitle').textContent = paused
-          ? 'Rezervace jsou dočasně vypnuty'
-          : 'Systém a rezervace jsou v provozu';
-
-        $('mainSubtitle').textContent = paused
-          ? 'Administrátor momentálně pozastavil vytváření nových rezervací. Vaše stávající termíny zůstávají uložené.'
-          : 'Vytváření nových rezervací i správa termínů fungují normálně.';
-
-        $('reservationMetaState').textContent = paused
-          ? 'Vypnuto (údržba / pauza)'
-          : 'Zapnuto (normální provoz)';
-
-        $('reservationsCompStatus').style.color = paused ? '#b45309' : '#15803d';
-        $('reservationsCompStatus').innerHTML = paused
-          ? '<span class="dot-work"></span>Dočasně vypnuto'
-          : '<span class="dot-ok"></span>V provozu';
-
-        $('lastSyncTime').textContent = new Date().toLocaleTimeString('cs-CZ', {
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit'
-        });
-      }
-
-      async function fetchReservationStatus() {
-        const { data, error } = await db
-          .from('site_settings')
-          .select('maintenance_mode')
-          .eq('id', 1)
-          .single();
-
-        if (error) {
-          $('syncNote').textContent =
-            'Nepodařilo se načíst stav z databáze (' +
-            error.message +
-            '). Zkontroluj RLS oprávnění pro čtení tabulky site_settings.';
-          return;
-        }
-
-        applyReservationState(data?.maintenance_mode);
-        $('syncNote').textContent =
-          'Automaticky synchronizováno se Supabase (tabulka site_settings, id = 1).';
-      }
-
-      fetchReservationStatus();
-
-      // Živé sledování změn v tabulce site_settings (pokud máš zapnutý Realtime)
-      db.channel('status-page-settings')
-        .on(
-          'postgres_changes',
-          {
-            event: '*',
-            schema: 'public',
-            table: 'site_settings',
-            filter: 'id=eq.1'
-          },
-          (payload) => {
-            if (payload.new && typeof payload.new.maintenance_mode === 'boolean') {
-              applyReservationState(payload.new.maintenance_mode);
-              $('syncNote').textContent = 'Stav byl živě aktualizován ze Supabase.';
-            }
-          }
-        )
-        .subscribe();
-
-      // Záložní obnova každých 20 s (kdyby Realtime nebyl povolený)
-      setInterval(fetchReservationStatus, 20000);
-    })();
-  </script>
-</body>
-</html>
+            <div
